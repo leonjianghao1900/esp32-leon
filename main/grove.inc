@@ -2,6 +2,7 @@
 #include "grove_art.h"
 #include "esp_heap_caps.h"
 #include "nvs.h"
+#include "esp_random.h"
 typedef struct {
     uint32_t coins, sessions, seconds;
     uint8_t food, joy, energy, gear;
@@ -16,19 +17,25 @@ static const uint16_t *pg_frames[][6]={
  {pg_pet20,pg_pet21,pg_pet22,pg_pet23,pg_pet24,pg_pet25}};
 static pg_pet_t *pg_current(void){return &grove.pet[grove.selected];}
 #include "grove_garden.h"
+#include "grove_trail.h"
 static int64_t pg_due,pg_until,pg_msg_end,pg_next;
 static lv_obj_t *pg_canvas,*pg_name,*pg_money,*pg_note,*pg_mini;
 static uint16_t *pg_buf;
 static uint16_t *pg_small;
 static int pg_event,pg_weather,pg_override=-1;
-enum {PG_IDLE,PG_FEED,PG_PLAY,PG_WASH,PG_SLEEP,PG_PAT,PG_CHANGE,PG_SKY,PG_BACK,PG_WIN,PG_SHOP,PG_HUB};
+enum {PG_IDLE,PG_FEED,PG_PLAY,PG_WASH,PG_SLEEP,PG_PAT,PG_CHANGE,PG_SKY,PG_BACK,PG_WIN,PG_SHOP,PG_HUB,PG_TRIP,PG_STUDY,PG_PICK};
 static void pg_load(void){
     pg_small=heap_caps_aligned_alloc(16,48*48*sizeof(uint16_t),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
     if(!pg_small)pg_small=heap_caps_malloc(48*48*sizeof(uint16_t),MALLOC_CAP_8BIT);
     ESP_ERROR_CHECK(pg_small?ESP_OK:ESP_ERR_NO_MEM);
     nvs_handle_t h;
     if(nvs_open("grove",NVS_READONLY,&h)==ESP_OK){
-        pg_world_t w;size_t n=sizeof w;
+        pg_game_t save;size_t n=sizeof save;
+        if(nvs_get_blob(h,"world31",&save,&n)==ESP_OK && n==sizeof save &&
+           save.world.pets.selected<3 && save.world.garden.flower<=4 && save.trail.wood<=2){
+            grove=save.world.pets;garden=save.world.garden;trail=save.trail;
+        }else{
+        pg_world_t w;n=sizeof w;
         if(nvs_get_blob(h,"world3",&w,&n)==ESP_OK && n==sizeof w && w.pets.selected<3 &&
            w.garden.flower<=4 && !(w.garden.placed & ~w.garden.owned)){
             grove=w.pets;garden=w.garden;
@@ -40,21 +47,26 @@ static void pg_load(void){
             if(valid)grove=tmp;
         }
         }
+        }
         nvs_close(h);
     }
-    ESP_LOGI("grove","Pocket Grove V3.0: 3 pets ready, selected %u",(unsigned)grove.selected);
+    ESP_LOGI("grove","Pocket Grove V3.1: 3 pets ready, selected %u",(unsigned)grove.selected);
 }
 static void pg_store(void){
     nvs_handle_t h;
     esp_err_t e=nvs_open("grove",NVS_READWRITE,&h);
     if(e==ESP_OK){
-        pg_world_t w={grove,garden};
-        e=nvs_set_blob(h,"world3",&w,sizeof w);
+        pg_game_t w={{grove,garden},trail};
+        e=nvs_set_blob(h,"world31",&w,sizeof w);
         if(e==ESP_OK)e=nvs_commit(h);
         nvs_close(h);
     }
     pg_due=e==ESP_OK?0:uptime_ms()+10000;
     if(e!=ESP_OK)ESP_LOGW("grove","save retry: %s",esp_err_to_name(e));
+}
+static bool pg_today(void){
+    if(s_now.year<2024||s_now.month<1||s_now.day<1)return false;
+    return pg_roll((uint32_t)s_now.year*10000+s_now.month*100+s_now.day);
 }
 static int pg_limit(int x){return x<0?0:x>100?100:x;}
 #include "grove_goods.h"
@@ -65,6 +77,9 @@ static unsigned pg_credit(uint32_t seconds){
     uint64_t total=(uint64_t)p->seconds+seconds;
     unsigned n=total/1500;
     p->seconds=total%1500;
+    pg_today();trail.tickets+=n;
+    if(trail.seconds<1500)trail.seconds+=seconds;
+    if(trail.seconds>=1500)trail.tasks|=1;
     p->coins+=10*n;p->sessions+=n;
     p->joy=pg_limit(p->joy+8*(int)n);
     p->food=pg_limit(p->food-6*(int)n);
@@ -115,6 +130,7 @@ static int pg_sky(void){
 static int pg_wave(int a,int peak){int k=a%(peak*2);return k>peak?peak*2-k:k;}
 #include "grove_market.inc"
 #include "grove_hub.inc"
+#include "grove_journey.inc"
 static void pg_draw(int64_t now){
     int f=(now/100)%6000;
     const uint16_t *bg=pg_rooms[pg_weather];
@@ -123,6 +139,7 @@ static void pg_draw(int64_t now){
         for(int i=0;i<320;i++){uint16_t c=*bg++;p[2*i]=p[2*i+1]=c;}
         memcpy(p+640,p,1280);
     }
+    pg_box(196,3,42,16,0x234535);
     if(pg_weather==1)for(int i=0;i<24;i++)pg_rect(107+i*29%85,8+(i*13+f*4)%35,1,3,0xe0fbff);
     pg_pet_t *p=pg_current();
     pg_box(4,3,57,62,0x1a362c);pg_box(5,4,55,60,0x294738);
@@ -146,6 +163,10 @@ static void pg_draw(int64_t now){
         pg_sprite(x+6,y+2,actions[i],12,2);
     }
     pg_furniture();
+    pg_box(64,47,40,17,0x255749);
+    pg_box(196,47,42,17,0x305e4a);
+    pg_box(196,65,42,20,0x86462b);
+    if(trail.tasks&~trail.paid)pg_box(232,66,5,5,0xffd457);
     bool jump=pg_event==PG_PLAY||pg_event==PG_PAT||pg_event==PG_WIN;
     int x=149+(pg_event==PG_PLAY?pg_wave(f*3,18)-9:pg_wave(f/2,8)-4);
     int y=70+(f%12<6)-(jump?pg_wave(f*3,9):0);
@@ -186,10 +207,14 @@ static void pg_say(const char *text,int duration){
 }
 static void pg_touch(lv_event_t *e){
     int a=(intptr_t)lv_event_get_user_data(e);
+    if(a==PG_TRIP){pg_trip(0,NULL);return;}
+    if(a==PG_PICK){pg_trip(6,NULL);return;}
+    if(a==PG_STUDY){pg_trip(7,NULL);return;}
     if(a==PG_HUB){pg_hub(0,NULL);return;}
     if(a==PG_FEED||a==PG_SHOP){pg_market(0);return;}
     if(a==PG_BACK){if(pg_due)pg_store();show_home();return;}
     pg_pet_t *p=pg_current();
+    if(a!=PG_CHANGE&&a!=PG_SKY){pg_today();trail.tasks|=2;}
     pg_event=a;pg_until=uptime_ms()+2100;
     switch(a){
     case PG_CHANGE:
@@ -217,17 +242,23 @@ static void pg_show(void){
     if(!pg_buf){ESP_LOGE("grove","no canvas memory");return;}
     s_screen=SCREEN_GROVE;
     lv_obj_t *root=prepare_screen();
+    trip_page=-1;pg_today();
     pg_shopping=false;pg_event=PG_IDLE;pg_override=-1;pg_weather=pg_sky();pg_next=0;
     pg_canvas=pg_image(root,0,0,640,172,pg_buf);
     pg_name=make_label(root,"",&course_font,0xfff4c9,8,13,114,24,LV_TEXT_ALIGN_CENTER);
     pg_money=make_label(root,"",FONT_VALUE,0xffdf70,46,101,72,26,LV_TEXT_ALIGN_LEFT);
-    make_label(root,"返回",&course_font,0xfff8e2,8,139,114,24,LV_TEXT_ALIGN_CENTER);
-    pg_zone(root,0,0,124,95,PG_CHANGE);pg_zone(root,0,95,124,36,PG_SHOP);pg_zone(root,0,131,124,41,PG_BACK);
+    make_label(root,"回首页",&course_font,0xfff8e2,8,139,114,24,LV_TEXT_ALIGN_CENTER);
+    pg_zone(root,0,0,124,95,PG_PICK);pg_zone(root,0,95,124,36,PG_SHOP);pg_zone(root,0,131,124,41,PG_BACK);
     pg_zone(root,124,0,354,44,PG_SKY);pg_zone(root,124,44,354,128,PG_PAT);
     make_label(root,"商店",&course_font,0x543120,130,134,74,24,LV_TEXT_ALIGN_CENTER);
-    make_label(root,"花园",&course_font,0xfff8e2,398,134,74,24,LV_TEXT_ALIGN_CENTER);
-    pg_zone(root,392,122,86,47,PG_HUB);
-    pg_zone(root,126,122,82,47,PG_SHOP);
+    pg_caption(root,"学习",128,101,80,0xfff8e2);
+    pg_caption(root,"花园",392,101,84,0xfff8e2);
+    pg_caption(root,"探险",392,140,84,0xfff8e2);
+    pg_caption(root,"天气",392,10,84,0xfff8e2);
+    pg_zone(root,392,92,86,38,PG_HUB);
+    pg_zone(root,392,130,86,42,PG_TRIP);
+    pg_zone(root,126,92,84,36,PG_STUDY);
+    pg_zone(root,126,128,84,44,PG_SHOP);
     const char *actions[]={"喂食","玩耍","洗澡","睡觉"};
     for(int i=0;i<4;i++){
         int x=482+i%2*78,y=8+i/2*80;
@@ -243,7 +274,7 @@ static void pg_show(void){
 }
 static void pg_open(lv_event_t *e){
     pg_show();
-    if(s_screen==SCREEN_GROVE)pg_say("点左上名字切换伙伴",1700);
+    if(s_screen==SCREEN_GROVE)pg_say("点名字换伙伴 左下回首页",1700);
 }
 static void pg_reward(unsigned n){
     pg_show();
@@ -251,10 +282,11 @@ static void pg_reward(unsigned n){
     char msg[64];
     if(pg_stage(pg_current()->sessions)>pg_stage(pg_current()->sessions-n))
         snprintf(msg,sizeof msg,"进化为%s形态! +%u金币",pg_stages[pg_stage(pg_current()->sessions)],10*n);
-    else snprintf(msg,sizeof msg,"%s   +%u 金币",pg_current()->sessions/2>(pg_current()->sessions-n)/2?"升级啦!":"学习完成!",10*n);
+    else snprintf(msg,sizeof msg,"%s +%u币 +%u券",pg_current()->sessions/2>(pg_current()->sessions-n)/2?"升级啦!":"学习完成!",10*n,n);
     pg_event=PG_WIN;pg_until=uptime_ms()+2500;pg_say(msg,2400);
 }
 static void pg_tick(int64_t now){
+    if(s_screen==SCREEN_GROVE && trip_page>=0)pg_trip_tick(now);
     if(pg_due && now>=pg_due)pg_store();
     if(s_screen==SCREEN_TIMER&&pg_mini){
         int frame=s_session.running?(now/400)%2:2;

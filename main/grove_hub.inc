@@ -39,7 +39,7 @@ static void pg_furniture(void){
     }
     if(b&8)pg_prop(3,218,51);
     if(garden.flower)pg_sprout(78,24,garden.flower-1,2);
-    pg_box(198,63,39,20,0x18372f);pg_box(199,64,37,17,0x347658);
+
 }
 static int pg_tab,pg_confirm=-1;
 static void pg_hub(int tab,const char *note);

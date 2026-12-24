@@ -1,24 +1,55 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>松果小屋 · 四科花园 V3.0</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#edf2e5;background-image:radial-gradient(#cddbc88c 1px,transparent 1px);background-size:18px 18px;color:#254434;font:16px system-ui,"PingFang SC",sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(1080px,94vw);margin:40px auto}header,footer,.row,.group,button,.logo{display:flex;align-items:center}header,footer,.row{justify-content:space-between}header{margin:0 6px 30px}.logo{gap:13px}h1{font-size:30px;letter-spacing:2px;margin:0;font-weight:850}small{font:bold 11px monospace;letter-spacing:2px;color:#61785f}.tag{font-size:13px;color:#526953;font-weight:600}.shell{background:linear-gradient(160deg,#33473f,#182925);border:3px solid #13231f;border-radius:3.6vw;padding:2.05%;box-shadow:inset 0 3px #ffffff35,0 7px #0b1e1b,0 18px 32px #25362535;position:relative}.shell:before{content:"";position:absolute;left:79%;top:-9px;width:8%;height:7px;border:2px solid #25382e;background:#e6a746;border-radius:6px 6px 0 0;z-index:-1}#view{aspect-ratio:640/172;position:relative;overflow:hidden;border-radius:1.7vw;box-shadow:0 0 0 5px #101d1a;container-type:inline-size;background:#e6ad69}canvas{image-rendering:pixelated;display:block}#room{width:100%;height:100%}.stats,.buttons,#pet,.bubble{position:absolute}.stats{top:5%;left:1.4%;width:17.2%;height:90%;border-radius:1.6cqw;background:#243e35f5;color:#fff8da;border:.35cqw solid #152f27;box-shadow:inset 0 .4cqw #ffffff13,0 .5cqw #68382455;padding:1.25cqw 1.2cqw;font-size:2cqw;display:flex;flex-direction:column;justify-content:space-between}.name{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:2.55cqw}.lvl{font:bold 1.7cqw monospace;color:#ffee99}.meter{display:flex;gap:.8cqw;align-items:center}.meter canvas,.money canvas{width:2.7cqw}.track{flex:1;height:1.6cqw;border-radius:.4cqw;background:#152a24;overflow:hidden}.track i{display:block;height:100%;transition:width .3s;box-shadow:inset 0 .4cqw #ffffff38}.money{display:flex;gap:1cqw;align-items:center;font:bold 2.2cqw monospace;color:#ffdf70;border-top:1px solid #ffffff38;padding-top:.8cqw}.buttons{right:1.7%;top:6%;height:87%;width:23%;display:grid;grid-template-columns:1fr 1fr;gap:1.3cqw}button{cursor:pointer;background:#fffef6;color:#294638;justify-content:center;gap:8px;font:inherit;font-weight:650;border:1.5px solid #b8cbb4;border-radius:15px;padding:11px 18px;transition:transform .12s;touch-action:manipulation}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #ea7857}.buttons button{font-size:1.97cqw;background:#fff4cf;color:#633d29;border:.4cqw solid #784128;box-shadow:inset 0 -.6cqw #f1ce8b,0 .5cqw #76412899;flex-direction:column;border-radius:1.65cqw;gap:0;padding:0 0 .4cqw}.buttons canvas{width:5.5cqw}.buttons button:active{background:#ffdd8f}#pet{left:34%;width:26%;height:85%;top:12%;opacity:0}.bubble{display:none;top:5%;left:47%;transform:translateX(-50%);border:.35cqw solid #693c29;border-radius:1.4cqw;padding:.55cqw 1.4cqw;color:#593020;background:#fff9de;font-size:2cqw;font-weight:750;white-space:nowrap;pointer-events:none}.row{margin:38px 0 14px;gap:12px;flex-wrap:wrap}.group{gap:10px}button[aria-pressed=true]{background:#d7ebc5;border-color:#498352;box-shadow:inset 0 0 0 1px #498352}.choice{padding:6px 16px 6px 10px}.choice canvas{width:42px}.study{background:#225c46;color:white;border-color:#174837;box-shadow:0 3px #163e31}.study canvas,#weather canvas{width:26px}footer{margin:24px 2px 0;gap:10px;font-size:14px;color:#506858;flex-wrap:wrap}#reset{font-size:13px;padding:4px;background:none;border:none;color:#5e745e}#logo{width:51px}#hint{min-height:22px}@media(max-width:800px){main{margin:18px auto}header{margin-bottom:18px}h1{font-size:22px}.row{justify-content:center;margin-top:23px}.group{gap:6px}button,.choice{font-size:14px;padding:6px 10px}.choice canvas{width:32px}#logo{width:38px}.tag{font-size:11px}footer{font-size:12px;margin-top:12px}.shell{border-radius:4vw}#view{box-shadow:0 0 0 2px #101d1a}}@media(max-width:500px){.tag{max-width:96px;text-align:right}small{font-size:9px}footer:after{content:"横过手机，屏幕和按钮会更大。"}}
-main{max-width:960px;margin:24px auto}header{margin-bottom:21px}.row{margin:26px 0 16px}.tag{background:#d8e8ca;padding:7px 13px;border-radius:18px}
-nav,#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-section{border:1px solid #b8cbb4;border-radius:20px;padding:13px;background:#fffdf3;box-shadow:0 4px #d5dfcb}
-nav{grid-template-columns:repeat(6,1fr)}nav button{padding:9px 0;border:0;background:transparent;font-size:15px;border-radius:10px}
-nav button[aria-pressed=true]{background:#265c46;color:white;box-shadow:none}
-#info{font-size:14px;margin:14px 5px;line-height:1.6}
-#tiles button{display:flex;flex-direction:column;gap:4px;padding:0 0 10px;overflow:hidden;position:relative;border-radius:12px;font-size:15px}
-#tiles canvas{width:100%}#tiles span{font-size:13px;font-weight:500}#tiles .badge{position:absolute;top:5px;left:5px;border-radius:7px;background:#fffbe9;padding:2px 6px;font-size:11px;font-weight:bold}
-#tiles button[aria-pressed=true]{background:#fff0b9;box-shadow:0 2px #477456}
-footer{margin:14px 0 0}.study{min-width:178px}button:disabled{cursor:wait;opacity:.65}
-@media(max-width:620px){nav{grid-template-columns:repeat(3,1fr)}#tiles{grid-template-columns:1fr 1fr}nav button{font-size:13px}section{padding:8px}#info{font-size:13px;margin:9px 4px}.tag{max-width:130px}.row{gap:8px}.group button{padding:6px 8px}#tiles button{font-size:14px}#tiles span{font-size:12px}}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>松果小屋 · 森林奇遇 V3.1</title>
+<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(#b8cbb688 1px,transparent 1px) 0 0/18px 18px,#edf2e6;color:#244438;min-height:100svh;display:grid;place-items:center;font:15px system-ui,"PingFang SC",sans-serif}
+main{width:min(688px,97vw)}header,footer,button,.name,.money,.meter,#info{display:flex;align-items:center}header,footer,.name{justify-content:space-between}header{margin:0 4px 20px;font-size:13px}.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:850}#logo{width:38px}footer{margin:24px 6px;font-size:13px;gap:6px;flex-wrap:wrap}
+.shell{border:3px solid #0c201b;border-radius:36px;background:linear-gradient(165deg,#385549,#112623);padding:21px;box-shadow:inset 0 3px #ffffff38,0 7px #101f1d,0 18px 32px #19352333}
+#holder{width:100%;aspect-ratio:640/172;box-shadow:0 0 0 5px #0b1615;border-radius:10px;overflow:hidden}
+#view{width:640px;height:172px;position:relative;transform-origin:top left;overflow:hidden;background:#19392f;color:#fff9dc}
+canvas{image-rendering:pixelated;display:block}button{border:none;background:#fff1ca;color:#503321;font:650 16px system-ui;cursor:pointer;justify-content:center;gap:4px;padding:0;border-radius:9px;touch-action:manipulation}button:active{filter:brightness(.85)}button:focus-visible{outline:3px solid #f58447;outline-offset:-3px}button:disabled{cursor:default;opacity:.74}
+[hidden]{display:none!important}#room,#home,section,#settings,#studyMode{position:absolute;inset:0}#home>*{position:absolute}
+.stats{left:7px;top:5px;width:114px;height:125px;background:#203e33fa;border-radius:10px;padding:4px 9px}
+.name{width:100%;height:28px;background:none;color:#fff1c9}.lvl{font-size:12px;color:#ffda73}.meter,.money{gap:6px;height:21px}.meter canvas,.money canvas{width:21px}.money{color:#ffda73;font-weight:750;height:26px}.track{height:10px;flex:1;border-radius:3px;background:#102e26;overflow:hidden}.track i{display:block;height:100%}
+.buttons{right:6px;top:6px;width:151px;height:160px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.buttons button{flex-direction:column;gap:0;border:2px solid #703e22;box-shadow:inset 0 -4px #edbf7b}.buttons canvas{width:42px}
+#pet{left:217px;top:36px;width:165px;height:111px;background:transparent}
+#options,.dock{bottom:5px;height:37px;background:#305e4a;color:#fff7d6}#options{left:7px;width:114px}.dock{width:83px;border:2px solid #512e1c}.store{left:128px;background:#ffcf75;color:#55301c}.garden{left:350px}.trip{left:437px;width:40px}
+#home .garden{left:309px;bottom:5px;width:79px}#home .trip{left:393px;width:83px;background:#86462b}#home .learn{left:211px;width:94px;background:#21493e}#home .store{width:79px}
+#home .dock{height:34px;bottom:2px}#home #pet{height:91px}
+#weather{top:5px;left:390px;width:84px;height:33px;background:#234535de;color:#fff}#weather canvas{width:23px}
+.bubble{display:none;position:absolute;top:4px;left:50%;transform:translateX(-50%);background:#fff5d7;color:#532c1a;font-weight:750;padding:5px 14px;border-radius:9px;white-space:nowrap;pointer-events:none;z-index:5}
+section,#settings{background:#19392f;padding:4px;display:grid;grid-template-rows:36px 96px 24px;gap:4px}
+nav,#tiles,#choices,.setbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+nav button,.setbar button{background:#34634d;color:#fff3da}nav button[aria-pressed=true],.study{background:#ffcc71;color:#493020}
+#tiles button{flex-direction:column;gap:0;overflow:hidden;line-height:21px}#tiles button[aria-pressed=true],#choices button[aria-pressed=true]{background:#c8eab0}#tiles canvas{height:48px;width:100%;object-fit:contain}#tiles button span{font-size:14px;color:#345344;line-height:20px}
+#tiles.trail canvas{object-fit:cover}#tiles.stamps{grid-template:1fr 1fr/repeat(3,1fr);grid-auto-flow:row;gap:4px}#tiles.stamps canvas{display:none}.locked{filter:grayscale(1);opacity:.74}
+#info{grid-row:3;justify-content:center;white-space:nowrap;font-size:14px;gap:12px;color:#ffe7a3}#info button{height:30px;font-size:14px;padding:0 10px;transform:translateY(-2px)}
+section.journey{display:block;background:none;padding:0}.journey nav{display:none}.journey #info{position:absolute;top:3px;left:50%;transform:translateX(-50%);background:#17372eea;padding:4px 11px;border-radius:8px;color:#fffce7}
+.journey #tiles{position:absolute;bottom:3px;left:70px;right:70px;height:38px;gap:14px}.journey #tiles button{flex-direction:row;gap:8px;border:2px solid #603516}
+#choices button{flex-direction:column}#choices canvas{width:52px}#settings small{text-align:center;font-size:14px}#studyMode{background:#19392f;padding:5px;display:grid;grid-template-rows:38px 1fr;gap:5px}#subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#subjects button{flex-direction:column}#subjects canvas{width:110px;height:46px}
+#running{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);padding:4px 15px;border-radius:8px;background:#19392f}
+@media(max-width:700px){.shell{padding:9px;border-radius:19px}#holder{box-shadow:0 0 0 2px #101e1b;border-radius:6px}.logo{font-size:18px}header,footer{font-size:11px}#logo{width:28px}}
+@media(max-height:340px){header,footer{display:none}}
+#home .learn{left:128px;bottom:40px;width:79px;background:#255749}
+#home .garden{left:393px;bottom:40px;width:83px}
+#home .trip,#home .store{bottom:3px}
+#home #pet{height:125px}
+#holder{max-width:640px;margin:auto}
 </style>
-<main><header><div class="logo"><canvas id="logo"></canvas><div><h1>松果小屋</h1><small>POCKET GROVE</small></div></div><span class="tag">V3.0 加速试玩 · 离线版</span></header>
-<div class="shell"><div id="view"><canvas width="320" height="86" id="room"></canvas><div class="stats"><div class="name"><span id="nick"></span><span class="lvl"></span></div><div class="money"><canvas data-i="coin"></canvas><span id="coins"></span></div></div><button id="pet" aria-label="摸摸宠物"></button><div class="buttons"></div><div class="bubble" role="status"></div></div></div>
-<div class="row"><div class="group" id="choices"></div><div class="group"><button id="weather"><canvas></canvas><span>晴天</span></button><button class="study"><canvas data-i="book"></canvas><span>模拟学习 25 分钟</span></button></div></div>
-<section><nav></nav><div id="info" aria-live="polite"></div><div id="tiles"></div></section><footer><span id="hint" aria-live="polite">轻点宠物摸摸它，或点右侧按钮照顾它。5 秒模拟一次学习。</span><button id="reset">重新试玩 ↻</button></footer></main>
+<main><header><div class="logo"><canvas id="logo"></canvas>松果小屋</div><b>V3.1　/　640 × 172</b></header>
+<div class="shell"><div id="holder"><div id="view">
+<canvas id="room" width="640" height="172"></canvas>
+<div id="home"><div class="stats"><button class="name" aria-label="换伙伴" onclick="go(10)"><span id="nick"></span><span class="lvl"></span></button><div class="money"><canvas data-i="coin"></canvas><span id="coins"></span></div></div>
+<button id="pet" aria-label="摸摸宠物"></button><div class="buttons"></div>
+<button id="weather"><canvas></canvas><span>晴天</span></button>
+<button id="options" onclick="go(12)">回首页</button>
+<button class="dock store" onclick="go(2)">商店</button><button class="dock learn" onclick="go(11)">学习</button><button class="dock garden" onclick="go(0)">花园</button><button class="dock trip" onclick="go(6)">探险</button></div>
+<section hidden><nav></nav><div id="info" aria-live="polite"></div><div id="tiles"></div></section>
+<div id="settings" hidden><div class="setbar"><button onclick="go(9)">‹ 回小屋</button><button class="study"><span></span></button><button id="reset">重新试玩</button></div><div id="choices"></div><small>点击伙伴切换 · 三只伙伴共享探险券、花园和家具</small></div>
+<div id="studyMode" hidden><div class="setbar"><button onclick="go(9)">‹ 回小屋</button><button disabled>选科目 · 5 秒模拟 25 分钟</button></div><div id="subjects"></div></div>
+<div class="bubble" role="status"></div><div id="running" hidden></div></div></div></div>
+<footer><span>点左上名字换伙伴，左下角回首页。</span><span>离线试玩 · 刷新重置</span></footer><span id="hint" hidden></span></main>
 <script>
-const $=s=>document.querySelector(s),ctx=$('#room').getContext('2d');let g=ctx;
+const $=s=>document.querySelector(s),ctx=$('#room').getContext('2d');let g=ctx;ctx.scale(2,2);
+function fit(){ $('#view').style.transform='scale('+$('#holder').getBoundingClientRect().width/640+')' }
+new ResizeObserver(fit).observe($('#holder'));fit();
 function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function box(x,y,w,h,c){r(x+2,y,w-4,h,c);r(x,y+2,w,h-4,c);r(x+1,y+1,w-2,h-2,c)}
 function oval(x,y,w,h,c){for(let k=-h;k<=h;k++){let b=Math.round(w*Math.sqrt(1-k*k/(h+.3)**2));r(x-b,y+k,2*b+1,1,c)}}
@@ -40,7 +71,7 @@ function paint(c,key){c.width=16;c.height=16;g=c.getContext('2d');icon(key,2,2);
 const names=['橘子','糯米','青豆'],animals=['小猫','白兔','小龙'];let active=0,weather=0,t=0,action='',start=0,end=0,msgEnd=0,items;
 function fresh(){return names.map((x,i)=>({food:68+i*8,joy:83-i*6,energy:55+i*10,coins:36,xp:0,owned:0,worn:0}))}
 items=fresh();
-let beds=[0,0,0,0],subject=0,page=0,displayFlower=-1,pending=-1,meal='apple';
+let beds=[0,0,0,0],subject=0,page=9,displayFlower=-1,pending=-1,meal='apple';
 const kinds=['food','joy','energy'];kinds.forEach((k,i)=>{$('.money').insertAdjacentHTML('beforebegin','<div class="meter" title="'+['饱食','心情','体力'][i]+'"><canvas data-i="'+['apple','heart','star'][i]+'"></canvas><div class="track"><i id="'+k+'" style="background:'+['#ffaf4b','#ff7572','#94dc95'][i]+'"></i></div></div>')});
 ['喂食','玩耍','洗澡','睡觉'].forEach((n,i)=>{$('.buttons').insertAdjacentHTML('beforeend','<button><canvas data-i="'+['apple','ball','soap','moon'][i]+'"></canvas>'+n+'</button>');$('.buttons').lastElementChild.onclick=()=>act(['feed','play','wash','sleep'][i])});
 document.querySelectorAll('[data-i]').forEach(c=>paint(c,c.dataset.i));paint($('#logo'),'leaf');
@@ -62,12 +93,13 @@ function drawPet(x,y,a,blink=false,smile=false,sleep=false,tail=true){
  q(-9,-10,19,3,'#eb5441');q(-2,-10,5,5,dark);q(-1,-9,3,3,'#ffe36c');
  for(let h of [-12,7]){b(h,-10,6,7,dark);b(h+1,-9,4,5,fur)}
 }
-names.forEach((n,i)=>{let b=document.createElement('button');b.className='choice';b.innerHTML='<canvas width="48" height="48"></canvas>'+animals[i];$('#choices').append(b);g=b.firstChild.getContext('2d');drawPet(23,45,i,false,false,false,false);g=ctx;b.onclick=()=>{if(action=='study')return;pending=-1;active=i;action='';say(n+'来啦！');sync()}});
-function sync(){let p=items[active];$('#nick').textContent=names[active];$('.lvl').textContent='Lv.'+(1+Math.floor(p.xp/2));$('#coins').textContent=p.coins;kinds.forEach(k=>{$('#'+k).style.width=p[k]+'%';$('#'+k).parentNode.parentNode.title=({food:'饱食',joy:'心情',energy:'体力'})[k]+' '+p[k]});document.querySelectorAll('.choice').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));$('.study span').textContent=action=='study'?'正在专注…':'开始'+subjects[subject]+' · 5 秒';panel();paint($('#weather canvas'),['sun','rain','moon'][weather]);$('#weather span').textContent=['晴天','雨天','夜晚'][weather]}
+names.forEach((n,i)=>{let b=document.createElement('button');b.className='choice';b.innerHTML='<canvas width="48" height="48"></canvas>'+animals[i];$('#choices').append(b);g=b.firstChild.getContext('2d');drawPet(23,45,i,false,false,false,false);g=ctx;b.onclick=()=>{if(action=='study')return;pending=-1;active=i;page=9;action='';say(n+'来啦！');sync()}});
+function sync(){let p=items[active];$('#nick').textContent=names[active];$('.lvl').textContent='Lv.'+(1+Math.floor(p.xp/2));$('#coins').textContent=p.coins;kinds.forEach(k=>{$('#'+k).style.width=p[k]+'%';$('#'+k).parentNode.parentNode.title=({food:'饱食',joy:'心情',energy:'体力'})[k]+' '+p[k]});document.querySelectorAll('.choice').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));$('.study span').textContent='选择学习科目';panel();paint($('#weather canvas'),['sun','rain','moon'][weather]);$('#weather span').textContent=['晴天','雨天','夜晚'][weather]}
 function say(s,ms=1800){$('.bubble').textContent=s;$('.bubble').style.display='block';msgEnd=performance.now()+ms}
 function act(a){
  if(action=='study'){say('再等一小会儿…',700);return}
  let p=items[active];if(a=='feed'){page=2;pending=-1;panel();return}
+ if(['love','eat','wash','play','sleep'].includes(a))trip.tasks[1]=1;
  action=a;start=performance.now();end=start+({study:5000,sleep:3800,play:2600}[a]||1900);
 
  if(a=='wash'){p.joy+=8;say('洗得香喷喷！')}
@@ -77,10 +109,10 @@ function act(a){
  if(a=='study'){say('一起读书吧！',1000);$('#hint').textContent='试玩已加速，5 秒模拟 25 分钟。完成两次学习升一级。'}
  kinds.forEach(k=>p[k]=Math.max(0,Math.min(100,p[k])));sync()
 }
-$('#weather').onclick=()=>{weather=(weather+1)%3;sync()};$('#pet').onclick=()=>act('love');$('.study').onclick=()=>act('study');$('#reset').onclick=()=>{items=fresh();active=weather=subject=page=0;displayFlower=pending=-1;beds.fill(0);owned=placed=claimed=0;action='';sync();say('重新开始！');$('#hint').textContent='点小伙伴摸摸它，或试试学习奖励。'};
+$('#weather').onclick=()=>{weather=(weather+1)%3;sync()};$('#pet').onclick=()=>act('love');$('.study').onclick=()=>go(11);$('#reset').onclick=()=>{items=fresh();restartTrail();active=weather=subject=0;page=9;displayFlower=pending=-1;beds.fill(0);owned=placed=claimed=0;action='';sync();say('重新开始！');$('#hint').textContent='点小伙伴摸摸它，或试试学习奖励。'};
 const subjects=['语文','数学','英语','拉琴'],flowers=['朝霞菊','星星葵','蓝铃花','音符兰'],colors=['#ff7663','#ffc943','#62b9fb','#b697fa'];
 let owned=0,placed=0,claimed=0;
-const tabs=['四科花园','图鉴','食物店','装扮店','装修','成就'],stages=['幼年','成长','成熟','星耀'];
+const tabs=['四科花园','图鉴','食物店','装扮店','装修','成就','森林探险','每日任务','旅行手册'],stages=['幼年','成长','成熟','星耀'];
 const goods=['红苹果','胡萝卜','草莓蛋糕','贝雷帽','圆眼镜','蝴蝶结'],cost=[3,5,10,25,35,50],benefit=['饱食 +22','体力 +30','心情 +25'];
 maps.carrot=['.......g..G.','.......G.gG.','.....kkGGGgg','....koookG..','...koyyyok..','..kooooook..','..koyyoook..','.kooooook...','.koyoook....','.koookk.....','kookk.......','kk..........'];
 maps.cake=['.....gg.....','....krrk....','....krrk....','..kkkwwkkk..','.kwwwwwwwwk.','kwwppwwppwwk','kppppppppppk','kyyyyyyyyyyk','krrrrrrrrrrk','kyyyyyyyyyyk','kooooooooook','.kkkkkkkkkk.'];
@@ -133,11 +165,130 @@ function picture(c,i,id){
  else {drawPet(55,44,active);gear(55,44,1<<(id-3))}
  g=ctx;
 }
+const trails=[
+ ['松针林','松鼠藏起了冬粮，脚印在这里分成了两串。','爬上老松树','钻进树洞','金松果','小蘑菇'],
+ ['月牙湖','水面泛起涟漪，岸边传来了扑通声。','划向小岛','沿岸找找','月亮贝','荷叶蛙'],
+ ['星光岭','一颗流星划过，两条小径同时亮了起来。','登上山顶','走进山洞','流星石','紫水晶']
+];
+const shades=[['#ffdda1','#eba267','#9ebd6d','#367563','#194f45','#ffdf8c'],['#a1e3ed','#ffe2a3','#69babc','#277789','#174964','#61c9dc'],['#393466','#bb7caa','#8466a8','#523f89','#2e2856','#b6a1f7']];
+let trip;
+function restartTrail(){trip={tickets:1,day:1,tasks:[0,0,0],paid:0,stamps:0,dry:0,route:0,phase:'map',result:'',began:0}}
+restartTrail();
+function travelling(){return trip.phase!=='map'}
+function go(i){if(action==='study')return;msgEnd=0;$('.bubble').style.display='none';page=i;pending=-1;panel()}
+function scenic(i,time){
+ const [sky,low,hill,tree,dark,path]=shades[i];
+ r(0,0,320,86,sky);for(let j=0;j<6;j++)r(0,18+j*4,320,1+j,low);
+ oval(214,21,13,13,'#fff4b9');if(i===2)oval(209,17,12,12,sky);
+ for(let j=0;j<30;j++){let x=(j*73+time*2)%330,y=5+j*13%27;
+ if(i===2)r(x,y,1,1,'#fffddd');else if(j%6===0){box(x,y,32,4,'#fff7dc');box(x+6,y-3,14,5,'#fff7dc')}}
+ for(let x=0;x<320;x++){let top=32+Math.sin(x*.058)*6+Math.cos(x*.115)*4;r(x,top,1,55,hill)}
+ function pine(x,y,h,c){r(x-2,y-h,4,h,dark);for(let k=0;k<3;k++)for(let l=0;l<h*.44;l++){let w=Math.floor(l*.58);r(x-w,y-h+k*h*.21+l,w*2+1,1,c)}}
+ for(let j=0;j<26;j++)pine(j*13,53,12+j*19%18,tree);
+ r(0,51,320,35,i===1?path:tree);
+ if(i===1){for(let j=0;j<60;j++)r((j*83+time*6)%320,52+j*17%34,4+j%9,1,'#caf6ff');
+ for(let x=0;x<320;x+=22){box(x,66,21,8,'#733f39');r(x,66,20,3,'#efb06a')}}
+ else for(let x=0;x<320;x++){let y=65+Math.sin(x*.049)*3;r(x,y,1,10,path);if(x%7===0)r(x,y+3,3,1,low)}
+ for(let x of [3,24,53,275,303,317])pine(x,69,46+x%24,dark);
+ for(let j=0;j<70;j++){let x=j*47%320,y=80+j%6;oval(x,y,5,3,dark);if(j%3===0)r(x,y-4,2,2,path)}
+ for(let j=0;j<25;j++)r((j*37+time*4)%320,34+j*17%38+Math.sin(time*2+j)*3,2,2,'#fff69d');
+}
+function chest(x,y,open){
+ box(x-16,y-18,33,19,'#502e32');r(x-14,y-16,29,13,'#be5d2a');
+ for(let d of [-11,10])r(x+d,y-16,4,14,'#ffcf53');
+ let z=y-(open?30:23);box(x-16,z,33,11,'#52293a');box(x-14,z+2,29,7,'#ec8740');r(x-15,z+8,31,2,'#ffdb74');box(x-4,y-15,9,8,'#ffeb8e');r(x-1,y-13,3,4,'#5a342a');
+ if(open)for(let j=0;j<5;j++)icon(j%2?'coin':'star',x-26+j*10,y-34-(t*20+j*9)%26)
+}
+function travelFrame(ms){
+ let u=(ms-trip.began)/1000,i=trip.route;scenic(i,t);
+ let fork=trip.phase==='fork',win=trip.phase==='prize',x= Math.round((fork?117:146)-Math.max(0,1-u)*40);
+ let y=69-Math.round(Math.abs(Math.sin(u*7))*(win||u<1?5:1));
+  y-=5;oval(x,65,18,3,'#483040');drawPet(x,y,active,false,win);gear(x,y,items[active].worn);
+ if(fork){r(194,31,5,38,'#62352a');for(let j=0;j<2;j++){let a=173+j*6,b=32+j*13;box(a,b,42,11,'#723a2b');box(a+2,b+1,38,8,'#ffcd76');for(let k=-3;k<=3;k++)r(a+(j?35:5)+(j?-1:1)*Math.abs(k),b+5+k,3,1,'#603528');r(a+8,b+5,27,1,'#603528')}}
+ else chest(197,70,win)
+}
+function trailPanel(busy){
+ let a=trip,i=a.route,h=trails[i],area=$('#tiles'),info=$('#info');
+ area.style.gridTemplateColumns='';area.className='trail';
+ function button(title,sub,fn,disabled=false,art=-1){
+ let b=document.createElement('button');b.disabled=busy||disabled;b.innerHTML=(art>=0?'<canvas width="320" height="86"></canvas>':'')+'<strong>'+title+'</strong><span>'+sub+'</span>';b.onclick=fn;area.append(b);
+ if(art>=0){g=b.firstChild.getContext('2d');scenic(art,0);chest(165,71,false);g=ctx}
+ }
+ const top='探险券 × '+a.tickets+'　·　';
+ if(page===7){
+ info.textContent='第 '+a.day+' 天　·　点卡片领奖 · 跨天只重置任务';
+ ['完成一次学习','摸摸或照顾伙伴','打开一个宝箱'].forEach((task,j)=>{
+ let paid=a.paid&(1<<j),reward=j===1?'5 金币':j===0?'1 张探险券':'8 金币';
+ button((paid?'✓ ':a.tasks[j]?'★ ':'○ ')+task,paid?'已领取':a.tasks[j]?'领取 '+reward:'奖励 '+reward,()=>{
+ if(!a.tasks[j]||a.paid&(1<<j))return;a.paid|=1<<j;
+ if(!j)a.tickets++;else items[active].coins+=j===1?5:8;
+ say('获得 '+reward);sync()
+ },!!paid||!a.tasks[j])
+ });
+ let next=document.createElement('button');next.textContent='模拟下一天 ↻';next.disabled=busy;next.onclick=()=>{a.day++;a.tasks.fill(0);a.paid=0;panel()};info.append(' ',next);return
+ }
+ if(page===8){
+ area.className='trail stamps';info.textContent='旅行手册　·　已收集 '+(a.stamps.toString(2).split('1').length-1)+'/6　·　每条岔路都有一枚固定纪念章。';
+ for(let j=0;j<6;j++){let k=j>>1,z=j%2,got=a.stamps&(1<<j);button((got?'★ ':'◇ ')+trails[k][4+z],trails[k][0]+' · '+trails[k][2+z],()=>go(6),false,k);area.lastChild.classList.toggle('locked',!got)}
+ return
+ }
+ if(a.phase==='map'){
+ info.textContent=top+(a.tickets?'选一条路线出发，每次 1 张券 · 学习 25 分钟再得 1 张。':'回小屋点学习，5 秒赚 1 张券。也可以去每日任务领奖。');
+ trails.forEach((route,k)=>button(route[0],route[4]+'  /  '+route[5],()=>{
+ if(!a.tickets||a.phase!=='map')return;
+ a.route=k;a.phase='fork';a.began=performance.now();action='';msgEnd=0;sync()
+ },!a.tickets,k));return
+ }
+ area.className='trail decision';
+ if(a.phase==='fork'){
+ info.textContent=h[0]+'　·　'+h[1];
+ for(let j=0;j<2;j++)button(h[2+j],'寻找'+h[4+j],()=>{a.side=j;a.phase='chest';a.began=performance.now();panel()})
+ }else if(a.phase==='chest'){
+ info.textContent=names[active]+'发现宝箱！木箱 65% · 银箱 25% · 金箱 10%。连出两木保银。';
+ button('打开宝箱','必得 '+h[4+a.side]+' · 另有 5 / 10 / 20 金币',()=>{
+ if(a.phase!=="chest"||!a.tickets)return;a.tickets--;
+ let v=Math.random(),level=v<.1?2:v<.35||a.dry>=2?1:0;
+ a.dry=level?0:a.dry+1;
+ let bit=1<<(i*2+a.side),dup=!!(a.stamps&bit),gain=[5,10,20][level]+(dup?3:0);
+ a.stamps|=bit;a.tasks[2]=1;items[active].coins+=gain;
+ a.result=['木箱','银箱','金箱'][level]+' · '+h[4+a.side]+(dup?'（重复换 3 金币）':' 新纪念章')+'　共 +'+gain+' 金币';
+ a.phase='prize';a.began=performance.now();sync()
+ })
+ }else{
+ info.textContent=a.result;button('返回地图',top+'继续探索',()=>{a.phase='map';sync()});button('查看手册','看看还缺哪枚章',()=>{a.phase='map';go(8);sync()})
+ }
+}
+
 function panel(){
+ let away=travelling(),reading=action==='study';
+ $('#home').hidden=page!==9||reading;
+ $('#settings').hidden=page!==10;
+ $('#studyMode').hidden=page!==11&&page!==12;
+ $('#running').hidden=!reading;
+ $('section').hidden=page>=9;
+ $('section').classList.toggle('journey',away);
+ if(page===11||page===12){
+  $('#studyMode .setbar button').textContent=page===12?'松果小屋':'‹ 回小屋';
+  $('#studyMode .setbar button:last-child').textContent=page===12?'计时器首页 · 试玩选科':'选科目 · 5 秒模拟 25 分钟';
+  $('#subjects').innerHTML='';
+  subjects.forEach((name,i)=>{
+    let b=document.createElement('button');
+    b.innerHTML='<canvas></canvas>'+name+'<small>'+beds[i]*25+' 分钟</small>';
+    $('#subjects').append(b);let old=page;page=0;picture(b.firstChild,i,i);page=old;
+    b.onclick=()=>{subject=i;page=9;act('study')};
+  })
+ }
+ if(page>=9)return;
+ $('#view').classList.toggle('away',away);
+
+ $('#tiles').className='';
+
  let p=items[active],k=stage(p),busy=action==='study';
  $('nav').innerHTML='';$('#tiles').innerHTML='';
- tabs.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',page===i);b.onclick=()=>{page=i;pending=-1;panel()};$('nav').append(b)});
- $('#info').textContent=names[active]+' · '+stages[k]+'期　'+['选一块花田，再点开始。每轮 5 秒，第一轮发芽，第二轮开花。','已收集 '+beds.filter(x=>x>=2).length+'/4　点亮的明信片可以把花摆上书架，再点一次收起。','购买后立即喂食，状态已满不扣款。','购买即穿戴，可叠穿，穿脱免费。'][page];
+ (page>=6?[6,7,8]:page===2||page===3?[2,3]:[0,4,1,5]).forEach(i=>{let name=tabs[i];let b=document.createElement('button');b.disabled=away;b.textContent=name+(i===7&&trip.tasks.some((v,j)=>v&&!(trip.paid&(1<<j)))?' •':'');b.setAttribute('aria-pressed',page===i);b.onclick=()=>go(i);$('nav').append(b)});
+ let back=document.createElement('button');back.textContent='回小屋';back.onclick=()=>go(9);$('nav').append(back);
+ $('#info').textContent=names[active]+' · '+stages[k]+'期　'+['点花田立即学习 5 秒 · 两轮开花','已收集 '+beds.filter(x=>x>=2).length+'/4　点亮的明信片可以把花摆上书架，再点一次收起。','余额 '+p.coins+' 金币 · 购买后立即喂食','余额 '+p.coins+' 金币 · 可叠穿，穿脱免费'][page];
+ if(page>=6){trailPanel(busy);return}
  if(page>=4){
  const shop=page===4,price=[15,20,25,30],ok=[beds.some(Boolean),beds[3]>=3,beds.every(n=>n>=2),owned===15];
  $('#info').textContent=names[active]+' · '+p.coins+' 金币　'+(shop?'再点一次确认购买，家具全家共享。':'每项成就只能领取一次，奖励给当前伙伴。');
@@ -174,14 +325,14 @@ function panel(){
  b.setAttribute('aria-pressed',!!(page===0?i===subject:page===1?i===displayFlower:on||pending===id));
  b.disabled=busy;
  b.onclick=()=>{
- if(page===0){subject=i;sync();return}
+ if(page===0){subject=i;page=9;act('study');return}
  if(page===1){if(beds[i]<2){subject=i;page=0;sync();return}displayFlower=displayFlower===i?-1:i;say(displayFlower<0?'收好啦！':'书架开花啦！');panel();return}
  let key=['food','energy','joy'][id];
  if(!own){
  if(key&&p[key]>=100){say('状态已满啦');return}
  if(p.coins<cost[id]){say('学习赚金币吧！');return}
  if(pending!==id){pending=id;panel();return}
- p.coins-=cost[id];if(key){p[key]=Math.min(100,p[key]+[22,30,25][id]);meal=foods[id];act('eat');action='feed';say(benefit[id])}else p.owned|=bit;
+ p.coins-=cost[id];if(key){p[key]=Math.min(100,p[key]+[22,30,25][id]);meal=foods[id];page=9;act('eat');action='feed';say(benefit[id])}else p.owned|=bit;
  }
  if(!key){p.worn^=bit;say(p.worn&bit?'穿好啦！':'收进衣橱啦！')}
  pending=-1;sync()
@@ -234,10 +385,11 @@ function scene(){
 function frame(ms){
  t=ms/1000;let u=(ms-start)/1000;
  if(action&&ms>end){
- if(action==='study'){let p=items[active];p.xp++;p.coins+=10;p.food=Math.max(0,p.food-6);p.energy=Math.max(0,p.energy-5);beds[subject]++;pending=-1;p.joy=Math.min(100,p.joy+8);action='win';start=ms;u=0;end=ms+2500;say(beds[subject]===2?'开花啦！明信片 +1':p.xp%2?'完成学习！ +10 金币':'升级啦！ +10 金币',2400);$('#hint').textContent=subjects[subject]+'完成 · 金币 +10 · '+(beds[subject]===1?'发芽啦，再来一次就开花！':beds[subject]===2?'去图鉴把花摆进小屋吧！':'花园累计陪伴 '+beds[subject]*25+' 分钟。');}
+ if(action==='study'){let p=items[active];p.xp++;p.coins+=10;p.food=Math.max(0,p.food-6);p.energy=Math.max(0,p.energy-5);beds[subject]++;trip.tickets++;trip.tasks[0]=1;pending=-1;p.joy=Math.min(100,p.joy+8);action='win';start=ms;u=0;end=ms+2500;say(beds[subject]===2?'开花啦！明信片 +1':p.xp%2?'完成学习！ +10 金币':'升级啦！ +10 金币',2400);$('#hint').textContent=subjects[subject]+'完成 · 探险券 +1 · 金币 +10 · '+(beds[subject]===1?'发芽啦，再来一次就开花！':beds[subject]===2?'去图鉴把花摆进小屋吧！':'花园累计陪伴 '+beds[subject]*25+' 分钟。');}
  else action='';sync()
  }
  if(ms>=msgEnd)$('.bubble').style.display='none';
+ if(travelling()){travelFrame(ms);return}
  scene();let jump=['win','play','love'].includes(action),x=149+Math.round(action==='play'?Math.sin(u*5)*10:action?0:Math.sin(t*.9)*4),y=70+Math.round(Math.sin(t*3))-Math.round(jump?Math.abs(Math.sin(u*6))*9:0);oval(x,71,19,3,'#a24d36');
  let sleep=action==='sleep';companion(x,y,jump,sleep);
  if(!action){icon('heart',x+17,y-40+Math.sin(t*3)*2);for(let j=0;j<4;j++){let X=x-28+j*18,Y=24+4*Math.sin(t*2+j);if(j==0||j==3){r(X,Y,5,1,'#fffdd2');r(X+2,Y-2,1,5,'#fffdd2')}}}
@@ -245,7 +397,7 @@ function frame(ms){
  if(action=='play')icon('ball',x+22,57-Math.abs(Math.sin(5*u))*22);
  if(action=='wash')for(let i=0;i<19;i++){let X=x+Math.sin(i*7)*23,Y=71-((t*20+i*23)%46);oval(X,Y,3,3,'#ecffff');oval(X,Y,2,2,'#93dcf0');r(X-1,Y-1,2,1,'white')}
  if(action=='sleep'){g.fillStyle='#fffde6';g.font='bold 9px monospace';for(let i=0;i<3;i++)g.fillText('Z',x+19+i*5,y-27-i*6+Math.sin(t*2)*2)}
- if(action=='study'){icon('book',x-12,56,2);box(119,9,60,7,'#392d29');r(121,11,Math.floor(56*u/5),3,'#ffe268')}
+ if(action=='study'){$('#running').textContent=subjects[subject]+' · 还剩 '+Math.max(1,Math.ceil(5-u))+' 秒';icon('book',x-12,56,2);box(119,9,60,7,'#392d29');r(121,11,Math.floor(56*u/5),3,'#ffe268')}
  if(action=='win'||action=='love')for(let i=0;i<7;i++)icon(action=='win'?'coin':'heart',x-38+i*11,70-(u*28+i*23)%50);
 }
 frame(1000);let last=0;function tick(ms){if(ms-last>40){frame(ms);last=ms}requestAnimationFrame(tick)}requestAnimationFrame(tick);

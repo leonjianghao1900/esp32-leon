@@ -50,10 +50,12 @@ static void pg_buy(lv_event_t *e){
         pg_pending=id;pg_shop_refresh(id<3?"再点一次购买并喂食":"再点一次购买并穿戴");return;
     }
     pg_pet_t old=*p;
+    pg_today();uint8_t tasks=trail.tasks;
+    if(id<3)trail.tasks|=2;
     *p=candidate;
     pg_store();
     if(pg_due){
-        *p=old;pg_pending=-1;pg_shop_refresh("保存失败 本次未扣款");return;
+        *p=old;trail.tasks=tasks;pg_pending=-1;pg_shop_refresh("保存失败 本次未扣款");return;
     }
     char s[64];
     if(id<3){

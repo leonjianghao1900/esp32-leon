@@ -30,7 +30,8 @@ static int read_old(const char *key,void *dest,size_t *size){
  memcpy(dest,&old,sizeof old);return 0;
 }
 static void pg_store(void){}
-''' +g[g.index('typedef struct'):g.index('static const char *pg_names')]+g[g.index('static pg_pet_t *pg_current'):g.index('static int64_t pg_due')]+g[g.index('static int pg_limit'):g.index('static lv_obj_t *pg_image')]+'''
+static rtc_datetime_t s_now={2026,12,24};
+''' +g[g.index('typedef struct'):g.index('static const char *pg_names')]+g[g.index('static pg_pet_t *pg_current'):g.index('static int64_t pg_due')]+g[g.index('static bool pg_today'):g.index('static lv_obj_t *pg_image')]+'''
 int main(void){
  rtc_datetime_t date={2026,12,24};
  old=(old_store_t){.magic=STORE_MAGIC,.version=1,.size=sizeof old};
@@ -79,6 +80,21 @@ int main(void){
     assert(!pg_apply(PG_BADGE,i,false));assert(pg_apply(PG_BADGE,i,false));
  }
  assert(pg_current()->coins==40);
+ assert(trail.tickets==3 && trail.tasks==1 && pg_claim(0) && !pg_claim(0));
+ assert(trail.tickets==4 && !pg_claim(2));
+ pg_loot_t loot;
+ assert(pg_loot(0,35,&loot)&&loot.coins==5&&!loot.duplicate);
+ assert(pg_loot(0,99,&loot)&&loot.coins==8&&loot.duplicate);
+ assert(pg_loot(1,99,&loot)&&loot.coins==10&&trail.wood==0);
+ assert(pg_loot(2,9,&loot)&&loot.coins==20&&trail.tickets==0);
+ assert(!pg_loot(3,9,&loot)&&pg_claim(2)&&!pg_claim(2));
+ assert(pg_roll(20261225)&&!pg_roll(20261224)&&!trail.paid&&!trail.tasks&&trail.stamps==7);
+ unsigned counts[3]={0};
+ for(unsigned r=0;r<100;r++){
+    trail.wood=0;trail.tickets=1;assert(pg_loot(r%6,r,&loot));counts[loot.tier]++;
+ }
+ assert(counts[0]==65&&counts[1]==25&&counts[2]==10&&trail.stamps==63);
+ puts("V3.1 chest ranges, pity, duplicates, stamps, tickets and daily rollover passed");
  puts("V3 subjects, garden, album, decor and one-time rewards passed");
  puts("V2 stages, food, wardrobe and balances passed");
  puts("V1 migration, practice, break isolation, weekly rollover and pet rewards passed");
