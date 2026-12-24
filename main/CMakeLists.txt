@@ -1,0 +1,75 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+        "schedule.c" "course_font.c"
+        "alarm_audio.c"
+        "alarm_store.c"
+        "app_settings.c"
+        "battery_monitor.c"
+        "board_display.c"
+        "board_power.c"
+        "rtc_pcf85063.c"
+        "study_store.c"
+        "study_ui.c"
+        "time_sync.c"
+        "weather_manager.c"
+        "ui_font_16.c"
+        "ui_font_bold_16.c"
+        "ui_font_bold_20.c"
+        "ui_font_clock_bold_56.c"
+        "ui_font_title_24.c"
+        "assets/ui_icon_book.c"
+        "assets/ui_icon_compass.c"
+        "assets/ui_icon_english.c"
+        "assets/ui_icon_cup.c"
+        "assets/ui_icon_gear.c"
+        "assets/ui_icon_star.c"
+        "assets/ui_icon_focus.c"
+        "assets/ui_icon_weather_sunny.c"
+        "assets/ui_icon_weather_partly_cloudy.c"
+        "assets/ui_icon_weather_cloudy.c"
+        "assets/ui_icon_weather_rain.c"
+        "assets/ui_icon_weather_thunder.c"
+        "assets/ui_icon_weather_snow.c"
+        "assets/ui_icon_weather_fog.c"
+        "assets/ui_icon_menu_report.c"
+        "assets/ui_icon_menu_schedule.c"
+        "assets/ui_icon_menu_alarm.c"
+        "assets/ui_icon_menu_wifi.c"
+        "assets/ui_icon_menu_home.c"
+        "assets/ui_icon_settings_duration.c"
+        "assets/ui_icon_settings_volume.c"
+        "assets/ui_icon_settings_brightness.c"
+        "assets/ui_icon_settings_lock.c"
+        "assets/ui_icon_settings_back.c"
+        "assets/ui_icon_lock_unlock.c"
+        "wifi_manager.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_driver_i2s
+        esp_driver_ledc
+        esp_driver_spi
+        esp_adc
+        esp_lcd
+        esp_timer
+        esp_event
+        esp_netif
+        esp_rom
+        esp_wifi
+        esp_http_client
+        esp_http_server
+        esp_partition
+        esp-tls
+        nvs_flash
+        lvgl
+        esp_lcd_axs15231b
+        esp_codec_dev
+    EMBED_TXTFILES "schedule.html"
+    EMBED_FILES
+        "button_click.pcm"
+        "desk.pcm" "clock.pcm"
+)
+
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wall -Wextra)

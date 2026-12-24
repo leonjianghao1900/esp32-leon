@@ -1,0 +1,17 @@
+/build/
+/dist/
+/managed_components/
+/sdkconfig
+/sdkconfig.old
+*.log
+.vscode/settings.json
+/main/weather_private.h
+/main/editor_pin.h
+
+*.bin
+*.elf
+*.map
+*.wav
+.DS_Store
+.env*
+__pycache__/

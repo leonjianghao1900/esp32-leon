@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>计时器管理 · HomeworkTimer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#163636;font:16px/1.55 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:9px;color:#147669;font-size:14px;font-weight:650}i{height:24px;width:24px;border:3px solid;border-radius:50%;position:relative}i:before{content:'';position:absolute;left:8px;top:3px;width:5px;height:6px;border-left:2px solid;border-bottom:2px solid}
+h1{margin:18px 0 4px;font-size:30px}p,small{color:#506968;font-size:14px;margin:6px 0 18px}section,form{background:white;border:1px solid #dfeae6;border-radius:20px;padding:18px;margin-top:18px}
+input,button,select{font:inherit;border:1px solid #cbdcd8;background:white;color:inherit;border-radius:12px;padding:10px;min-width:0}
+button{font-weight:600;cursor:pointer;min-height:46px}button:disabled{opacity:.55}button:focus-visible,input:focus,select:focus{outline:3px solid #91d9cc}
+input,.primary{width:100%}.primary,nav button[aria-pressed=true]{background:#08685e;color:white;border-color:#08685e}form input{letter-spacing:.4em;margin:12px 0 18px;font-size:22px;text-align:center}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:18px}nav button{padding:8px 1px;font-size:15px}
+.row,label.course,footer{display:flex;align-items:center;gap:12px}.row{justify-content:space-between;margin-bottom:16px}.course{margin:8px 0}.course span{flex:none;background:#e6f4ee;color:#156252;width:32px;text-align:center;border-radius:9px;line-height:32px;font-weight:600}
+footer{position:sticky;bottom:0;background:#f2f6f5;padding:14px 0 calc(14px + env(safe-area-inset-bottom))}footer button:first-child{flex:none}#msg{font-size:14px;color:#975021;min-height:24px}#msg.ok{color:#08685e}#editor[hidden],form[hidden]{display:none}
+</style>
+<main><header><i></i>HomeworkTimer</header><h1>计时器管理</h1>
+<form id="login"><b>连接计时器</b><p>在「课程表 → IP / PIN」或「闹钟录音 → 录音 → 网页传输」查看六位管理码。</p>
+<input aria-label="管理码" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••"><button class="primary">连接设备</button></form>
+<div id="switcher" hidden style="margin-top:16px"><button class="primary" style="width:48%" id="lessons">本周课程表</button> <button style="width:48%" id="voices">录音与铃声</button></div>
+<section id="files" hidden><b>自定义铃声</b><p>请在计时器的「闹钟录音 → 录音」中打开「网页传输」，下载完成前请保持该页面打开。</p><label>铃声位置 <select id="slot"><option>上传 1</option><option>上传 2</option><option>上传 3</option></select></label>
+<p>选择本机 MP3、WAV 等浏览器能解码的音频，最长 30 秒，最大 20 MB。仅在本机转换并传给计时器。</p>
+<input type="file" id="audiofile" accept="audio/*,.mp3,.wav,.m4a" aria-label="音频文件">
+<button type="button" id="sendtone" class="primary" style="margin:12px 0 20px">上传铃声</button><div id="result" role="status"></div>
+<h3>录音下载</h3><div id="tracks"></div><button id="again">重新读取</button></section>
+<div id="editor" hidden><nav aria-label="选择星期"></nav><section><div class="row"><b id="title"></b><select aria-label="当天节数"></select></div><div id="list"></div>
+<small>每节最多 6 个字，建议使用常用简体字。留空显示为「—」。切换星期会保留未保存的修改。</small></section></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="bar" hidden><footer><button id="undo">撤销修改</button><button class="primary" id="save">保存整周课表</button></footer></div></main>
+<script>
+const $=s=>document.querySelector(s), days=['周一','周二','周三','周四','周五'];
+let day=Math.max(0,Math.min(4,new Date().getDay()-1)),week,original,code='',busy=false,dirty=false;
+function note(text,ok=false){$('#result').textContent=$('#files').hidden?'':text;$('#msg').hidden=!$('#files').hidden;$('#msg').textContent=text;$('#msg').className=ok?'ok':''}
+function changed(){dirty=true;note('有未保存的修改');$('#undo').disabled=$('#save').disabled=false}
+days.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{day=i;draw()};$('nav').append(b)});
+for(let i=0;i<=10;i++)$('select').add(new Option(i?i+' 节':'休息日',i));
+$('select').onchange=e=>{week[1+day*11]=e.target.value;changed();draw()};
+function draw(){
+ const k=1+day*11;$('#title').textContent=days[day]+' · 课程安排';$('select').value=week[k];
+ Array.from($('nav').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===day));
+ const list=$('#list');list.replaceChildren();
+ for(let i=1;i<=Number(week[k]);i++){
+  const row=document.createElement('label'),num=document.createElement('span'),box=document.createElement('input');
+  row.className='course';num.textContent=i;box.value=week[k+i];box.maxLength=6;box.placeholder='空课';box.setAttribute('aria-label','第'+i+'节');
+  box.oninput=()=>{week[k+i]=box.value;changed()};row.append(num,box);list.append(row)
+ }
+ $('#undo').disabled=$('#save').disabled=!dirty;
+}
+function load(text){$("#switcher").hidden=false;original=text;week=text.split('\n');dirty=false;$('#login').hidden=true;$('#bar').hidden=$('#editor').hidden=false;draw()}
+$('#undo').onclick=()=>{if(confirm('撤销整周未保存的修改？')){load(original);note('已撤销修改',true)}};
+async function request(write){
+ if(busy)return;
+ if(write){
+  for(let d=0;d<5;d++)for(let j=1;j<=+week[1+11*d];j++){
+   let s=week[1+11*d+j].trim();
+   if(!/^[ -~一-鿿—·（）]{0,6}$/.test(s)){day=d;draw();note(days[d]+'第'+j+'节请使用常用汉字、英文或数字');$('#list').children[j-1].querySelector('input').focus();return}
+   week[1+11*d+j]=s;
+  }
+ }
+ busy=true;$('#editor').inert=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ note(write?'正在保存…':'正在连接…');
+ try{
+  const r=await fetch('/week',{method:write?'POST':'GET',headers:{'X-Edit-Code':code},body:write?week.join('\n'):undefined,cache:'no-store'});
+  if(!r.ok){note(({403:'管理码不正确，请重新输入',429:'尝试次数过多，请等待 30 秒',409:'课表已在其他页面修改。请记录你的改动后刷新页面。',500:'设备存储失败，请稍后重试'})[r.status]||'操作失败，请检查课程名称后重试');return}
+  const text=await r.text();if(text.split('\n').length!==56)throw Error();
+  load(text);note(write?'整周课表已保存到计时器':'已连接计时器',true)
+ }catch{note('未收到设备确认，请检查 Wi-Fi 后重试')}
+ finally{busy=false;$('#editor').inert=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);$('#undo').disabled=$('#save').disabled=!dirty}
+}
+$('#login').onsubmit=e=>{e.preventDefault();code=$('form input').value;$('form input').value='';request(false)};
+$('#save').onclick=()=>{if(days.some((_,d)=>week.slice(2+d*11+Number(week[1+d*11]),12+d*11).some(Boolean))&&!confirm('减少节数会清除超出节数的课程，确认保存？'))return;request(true)};
+let downloading=false;
+function selectFiles(on){
+ $('#editor').hidden=$('#bar').hidden=on;$('#files').hidden=!on;
+ $('#voices').className=on?'primary':'';$('#lessons').className=on?'':'primary';
+ note(dirty?'有未保存的课表修改':'');
+}
+async function transfer(n){
+ if(downloading||busy)return;
+ downloading=true;
+ const tracks=$('#tracks');
+ tracks.replaceChildren();
+ note(n?'正在下载，请保持连接…':'正在读取…');
+ try{
+  const res=await fetch(n?'/clip/'+n:'/clips',{headers:{'X-Edit-Code':code},cache:'no-store'});
+  if(!res.ok)throw Error(res.status===403?'请在计时器上开启网页传输':'设备忙，请稍后重新读取');
+  if(n){
+   const blob=await res.blob(),url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download=(res.headers.get('Content-Disposition')||'').split('filename=')[1]||('Voice-'+n+'.wav');
+   a.textContent='保存录音 '+n+' (.wav)';tracks.append(a,document.createElement('p'));a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),300000);note('文件已接收，如未自动保存请点击链接',true)
+  }else{
+   const sizes=(await res.text()).split(',').map(Number);
+   sizes.forEach((bytes,i)=>{
+    let b=document.createElement('button'),sec=Math.ceil(bytes/4000);
+    b.style.marginBottom='12px';b.style.width='100%';b.disabled=!bytes;
+    b.textContent='录音 '+(i+1)+'   ·   '+(bytes?Math.floor(sec/60)+' 分 '+sec%60+' 秒   ↓ 下载 WAV':'空白');
+    b.onclick=()=>transfer(i+1);tracks.append(b)
+   });
+   note('已连接，请选择要下载的录音',true)
+  }
+ }catch(err){note(err.message||'请检查连接后重试')}
+ finally{downloading=false}
+}
+let uploading=false;
+async function listTones(){
+ const r=await fetch('/tones',{headers:{'X-Edit-Code':code},cache:'no-store'});
+ if(!r.ok)throw Error('请先在计时器打开「录音 → 网页传输」');
+ const sizes=(await r.text()).split(',').map(Number);
+ sizes.forEach((n,i)=>{$('#slot').options[i].text='上传 '+(i+1)+' · '+(n?(n/4000).toFixed(1)+' 秒':'空白')});
+ return sizes;
+}
+async function convert(file){
+ if(file.size>20971520)throw Error('文件超过 20 MB，请先裁剪');
+ const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!Context)throw Error('此浏览器无法转换音频，请使用 Safari 或 Chrome');
+ const ctx=new Context(1,240000,8000);
+ let buf;
+ try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}catch{throw Error('无法解码，请选用 MP3 或 WAV 音频')}
+ const n=Math.min(240000,Math.floor(buf.duration*8000/2)*2);
+ if(n<2000)throw Error('铃声至少需要 0.25 秒');
+ if(buf.duration>30&&!confirm('仅使用文件开头的 30 秒，是否继续？'))return;
+ const source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.start(0);
+ const data=(await ctx.startRendering()).getChannelData(0);
+ const pcm=new DataView(new ArrayBuffer(n*2));
+ let peak=0;
+ for(let i=0;i<n;i++){
+  const v=Math.max(-1,Math.min(1,data[i]));
+  peak=Math.max(peak,Math.abs(v));pcm.setInt16(2*i,Math.round(v*32767),true);
+ }
+ if(peak<0.001)throw Error('音量过低，请换一段有声音的音频');
+ return pcm.buffer;
+}
+$('#sendtone').onclick=async()=>{
+ if(uploading||downloading||busy)return;
+ const file=$('#audiofile').files[0],i=$('#slot').selectedIndex;
+ if(!file){note('请选择一个音频文件');return}
+ uploading=true;
+ $('#files').inert=$('#switcher').inert=true;
+ try{
+  const sizes=await listTones();
+  if(sizes[i]&&!confirm('替换上传 '+(i+1)+'？使用这个位置的闹钟也将使用新铃声。'))return;
+  note('正在本机转换音频…');
+  const body=await convert(file);if(!body){note('已取消');return}
+  note('正在上传，请勿退出网页传输…');
+  const r=await fetch('/tone/'+(i+1),{method:'POST',headers:{'X-Edit-Code':code,'Content-Type':'application/octet-stream'},body});
+  if(!r.ok||await r.text()!=='ok'||(await listTones())[i]!==body.byteLength/4)throw Error('上传未确认，请重新读取');
+  note('已保存到「上传 '+(i+1)+'」。在闹钟编辑页点「铃声」选择它。',true);
+ }catch(e){note(e.message||'上传失败，请检查网络后重试')}
+ finally{uploading=false;$('#files').inert=$('#switcher').inert=false}
+};
+
+$('#voices').onclick=()=>{if(!busy){selectFiles(true);listTones().catch(()=>{});transfer(0)}};
+$('#lessons').onclick=()=>{if(!downloading)selectFiles(false)};
+$('#again').onclick=()=>{listTones().catch(()=>{});transfer(0)};
+window.onbeforeunload=e=>{if(dirty||uploading){e.preventDefault();e.returnValue=''}};
+</script></html>
