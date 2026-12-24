@@ -58,6 +58,28 @@ int main(void){
  assert(pet.coins==0 && pet.gear==63 && pg_trade(&pet,2)==PG_POOR && pet.joy==45);
  assert(pg_trade(&pet,4)==PG_DONE && !pg_on(&pet,4) && pg_owned(&pet,4));
  assert(pg_trade(&pet,4)==PG_DONE && pet.gear==63 && !pg_current()->gear);
+ assert(sizeof(pg_world_t)==72 && sizeof(pg_save_t)==52);
+ pg_grow(STUDY_SUBJECT_BREAK,5000);
+ assert(!pg_earned(0) && pg_blooms()==0);
+ pg_grow(0,1499);assert(!pg_growth(0));pg_grow(0,1);
+ assert(pg_growth(0)==1 && pg_earned(0) && pg_apply(PG_ALBUM,0,true));
+ pg_grow(0,1500);assert(!pg_apply(PG_ALBUM,0,true) && garden.flower==1);
+ for(int i=1;i<4;i++)pg_grow(i,3000);
+ assert(pg_blooms()==4 && pg_earned(2) && !pg_earned(1));
+ pg_grow(3,600);assert(pg_earned(1));
+ pg_current()->coins=0;assert(pg_apply(PG_DECOR,0,true));
+ pg_current()->coins=90;
+ for(int i=0;i<4;i++){
+    assert(pg_apply(PG_DECOR,i,false));
+    assert(!pg_apply(PG_DECOR,i,true));
+ }
+ assert(pg_current()->coins==0 && garden.placed==15 && pg_earned(3));
+ assert(!pg_apply(PG_DECOR,2,false) && garden.placed==11 && !pg_current()->coins);
+ for(int i=0;i<4;i++){
+    assert(!pg_apply(PG_BADGE,i,false));assert(pg_apply(PG_BADGE,i,false));
+ }
+ assert(pg_current()->coins==40);
+ puts("V3 subjects, garden, album, decor and one-time rewards passed");
  puts("V2 stages, food, wardrobe and balances passed");
  puts("V1 migration, practice, break isolation, weekly rollover and pet rewards passed");
 }

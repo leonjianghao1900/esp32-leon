@@ -584,7 +584,10 @@ static void finish_event(lv_event_t *event)
         ESP_LOGE(TAG, "failed to save session: %s", esp_err_to_name(err));
     }
     unsigned rewards=0;
-    if(err==ESP_OK && elapsed && s_session.subject!=STUDY_SUBJECT_BREAK)rewards=pg_credit(elapsed);
+    if(err==ESP_OK && elapsed && s_session.subject!=STUDY_SUBJECT_BREAK){
+        pg_grow(s_session.subject,elapsed);
+        rewards=pg_credit(elapsed);
+    }
     s_session = (active_session_t){0};
     if(rewards)pg_reward(rewards);else show_home();
 }
